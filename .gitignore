@@ -1,0 +1,13 @@
+# Build artifacts
+acaderp
+acaderp.exe
+*.o
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary test output
+tests/tmp/
