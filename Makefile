@@ -44,11 +44,13 @@ registrar_test: tests/registrar_test.cpp src/services/Registrar.cpp src/core/Pro
 
 test: exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test acaderp
 	@set -e; for test in exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test; do echo "Running $$test"; ./$$test; done
-	@echo "Running command integration test"
+	@echo "Running command integration tests"
 	./acaderp < tests/T09.in > tests/T09.actual
 	diff -u tests/T09.out tests/T09.actual
-	rm -f tests/T09.actual
+	./acaderp < tests/T10.in > tests/T10.actual
+	diff -u tests/T10.out tests/T10.actual
+	rm -f tests/T09.actual tests/T10.actual
 	@echo "All test cases passed."
 
 clean:
-	rm -f $(OBJECTS) $(TARGET) $(TARGET).exe exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test tests/T09.actual
+	rm -f $(OBJECTS) $(TARGET) $(TARGET).exe exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test tests/T09.actual tests/T10.actual
