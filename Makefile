@@ -1,47 +1,39 @@
-
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -pedantic -Werror
 INCLUDES = -Iinclude
-
 TARGET = acaderp
-TEST = thesis_material_tests
+TESTS = exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test
 
-SOURCES = src/main.cpp \
-          src/exceptions/ErpException.cpp \
-          src/utils/Term.cpp \
-          src/model/Grade.cpp \
-          src/model/Course.cpp \
-          src/model/RegularCourse.cpp \
-          src/model/SuCourse.cpp \
-          src/model/ThesisCourse.cpp \
-          src/model/Attempt.cpp \
-          src/model/Student.cpp \
-          src/model/ThesisRecord.cpp \
-          src/model/CourseMaterial.cpp
-
+SOURCES = src/main.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp \
+          src/model/Grade.cpp src/model/Course.cpp src/model/RegularCourse.cpp \
+          src/model/SuCourse.cpp src/model/ThesisCourse.cpp src/model/Attempt.cpp \
+          src/model/Student.cpp src/model/ThesisRecord.cpp src/model/CourseMaterial.cpp \
+          src/core/ProgramRules.cpp src/parser/CommandParser.cpp
 OBJECTS = $(SOURCES:.cpp=.o)
 
-TEST_SOURCES = src/exceptions/ErpException.cpp \
-               src/utils/Term.cpp \
-               src/model/Grade.cpp \
-               src/model/ThesisRecord.cpp \
-               src/model/CourseMaterial.cpp
-
 .PHONY: all test clean
-
 all: $(TARGET)
 
 $(TARGET): $(OBJECTS)
-	$(CXX) $(CXXFLAGS) $(OBJECTS) -o $(TARGET)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
-$(TEST): tests/thesis_material_test.cpp $(TEST_SOURCES)
-	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $(TEST)
+exception_term_test: tests/exception_term_test.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
+grade_course_test: tests/grade_course_test.cpp src/exceptions/ErpException.cpp src/model/Grade.cpp src/model/Course.cpp src/model/RegularCourse.cpp src/model/SuCourse.cpp src/model/ThesisCourse.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
+student_attempt_test: tests/student_attempt_test.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp src/model/Grade.cpp src/model/Course.cpp src/model/RegularCourse.cpp src/model/SuCourse.cpp src/model/ThesisCourse.cpp src/model/Attempt.cpp src/model/Student.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
+thesis_material_test: tests/thesis_material_test.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp src/model/Grade.cpp src/model/ThesisRecord.cpp src/model/CourseMaterial.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
+parser_test: tests/parser_test.cpp src/parser/CommandParser.cpp src/exceptions/ErpException.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
 
-test: $(TEST)
-	./$(TEST)
+test: $(TESTS)
+	@set -e; for test in $(TESTS); do echo "Running $$test"; ./$$test; done
+	@echo "All test cases passed."
 
 clean:
-	rm -f $(OBJECTS) $(TARGET) $(TARGET).exe $(TEST)
+	rm -f $(OBJECTS) $(TARGET) $(TARGET).exe $(TESTS)

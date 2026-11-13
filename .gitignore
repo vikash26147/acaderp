@@ -1,13 +1,22 @@
-# Build artifacts
-acaderp
-acaderp.exe
+
+# Object files
 *.o
 
-# Editor and operating-system files
+# Compiled application
+acaderp
+acaderp.exe
+
+# Test executables
+*_tests
+*_test
+
+# Build directory
+build/
+
+# IDE settings
 .vscode/
 .idea/
+
+# OS files
 .DS_Store
 Thumbs.db
-
-# Temporary test output
-tests/tmp/
