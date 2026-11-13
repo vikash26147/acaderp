@@ -37,4 +37,8 @@ int main() {
     assert(registrar.gpa("2023CS01") == "GPA 2023CS01 9.25");
     assert(registrar.average("2023CS01") == "AVG 2023CS01 A-");
     assert(registrar.graduation("2023CS01").rfind("GRAD 2023CS01 NO ", 0) == 0);
+    const std::string transcript = registrar.transcript("2023CS01");
+    assert(transcript.find("TRANSCRIPT 2023CS01 Asha") == 0);
+    assert(transcript.find("TH501 2025-1 THESIS FINAL") != std::string::npos);
+    assert(transcript.find("FINAL_GRADE:A") != std::string::npos);
 }

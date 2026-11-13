@@ -7,7 +7,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <map>
 
 class Registrar {
 public:
@@ -21,6 +20,7 @@ public:
     std::string average(const std::string& roll) const;
     std::string eligible(const std::vector<std::string>& arguments) const;
     std::string graduation(const std::string& roll) const;
+    std::string transcript(const std::string& roll) const;
 private:
     ProgramRules rules_;
     bool courseAdded_ = false;

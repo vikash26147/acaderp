@@ -2,6 +2,7 @@
 # Object files
 *.o
 *.in
+*.out
 
 # Compiled application
 acaderp

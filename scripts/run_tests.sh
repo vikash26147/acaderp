@@ -5,6 +5,5 @@ echo "Cleaning previous build..."
 make clean
 echo "Building project..."
 make
-echo "Running test cases..."
+echo "Running unit and integration tests..."
 make test
-echo "All test cases passed."

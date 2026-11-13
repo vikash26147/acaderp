@@ -197,12 +197,10 @@ void Registrar::convertThesis(const std::vector<std::string>& arguments) {
     auto selected = course(arguments[1]);
     if (selected->type() != CourseType::Thesis)
         throw GradeTypeMismatchException("CONVERT is only valid for thesis courses");
-    Attempt* latest = nullptr;
+    const Attempt* latest = nullptr;
     for (const auto& attempt : target.attempts()) {
         if (attempt.course().code() == arguments[1] &&
-            (!latest || latest->term() < attempt.term())) {
-            latest = const_cast<Attempt*>(&attempt);
-        }
+            (!latest || latest->term() < attempt.term())) latest = &attempt;
     }
     if (!latest) throw NotRegisteredException("Thesis is not registered");
     auto record = theses_.find(thesisKey(arguments[0], arguments[1], latest->term()));
@@ -355,6 +353,39 @@ std::string Registrar::graduation(const std::string& roll) const {
     for (std::size_t i = 0; i < failed.size(); ++i) {
         if (i) output << ',';
         output << failed[i];
+    }
+    return output.str();
+}
+
+
+std::string Registrar::transcript(const std::string& roll) const {
+    const Student& target = student(roll);
+    std::ostringstream output;
+    output << "TRANSCRIPT " << roll << " " << target.name();
+    for (const auto& attempt : target.attempts()) {
+        output << "\n" << attempt.course().code() << " " << attempt.term().toString();
+        if (attempt.course().type() == CourseType::Thesis) {
+            auto found = theses_.find(thesisKey(roll, attempt.course().code(), attempt.term()));
+            if (found == theses_.end()) {
+                output << " THESIS UNKNOWN";
+                continue;
+            }
+            const ThesisRecord& record = found->second;
+            output << " THESIS ";
+            switch (record.state()) {
+                case ThesisState::Registered: output << "REGISTERED"; break;
+                case ThesisState::InProgress: output << "IN_PROGRESS"; break;
+                case ThesisState::AtRisk: output << "AT_RISK"; break;
+                case ThesisState::Terminated: output << "TERMINATED"; break;
+                case ThesisState::Final: output << "FINAL"; break;
+            }
+            for (const auto& progress : record.progressHistory())
+                output << " " << progress.term.toString() << ":" << progress.grade.symbol();
+            if (record.finalGrade()) output << " FINAL_GRADE:" << record.finalGrade()->symbol();
+        } else {
+            const Grade* grade = attempt.latestGrade();
+            output << " " << (grade ? grade->symbol() : "PENDING");
+        }
     }
     return output.str();
 }

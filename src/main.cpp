@@ -35,6 +35,9 @@ int main() {
             } else if (command == "GRAD") {
                 if (args.size() != 1) throw ParseException("GRAD requires one roll number");
                 std::cout << registrar.graduation(args[0]) << '\n';
+            } else if (command == "TRANSCRIPT") {
+                if (args.size() != 1) throw ParseException("TRANSCRIPT requires one roll number");
+                std::cout << registrar.transcript(args[0]) << '\n';
             } else throw ParseException("Unknown command: " + command);
         } catch (const ErpException& error) {
             std::cout << "ERROR " << lineNumber << ' ' << error.code() << '\n';

@@ -42,9 +42,13 @@ parser_test: tests/parser_test.cpp src/parser/CommandParser.cpp src/exceptions/E
 registrar_test: tests/registrar_test.cpp src/services/Registrar.cpp src/core/ProgramRules.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp src/model/Grade.cpp src/model/Course.cpp src/model/RegularCourse.cpp src/model/SuCourse.cpp src/model/ThesisCourse.cpp src/model/Attempt.cpp src/model/Student.cpp src/model/ThesisRecord.cpp
 	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
 
-test: exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test
-	@set -e; for test in $^; do echo "Running $$test"; ./$$test; done
+test: exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test acaderp
+	@set -e; for test in exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test; do echo "Running $$test"; ./$$test; done
+	@echo "Running command integration test"
+	./acaderp < tests/T09.in > tests/T09.actual
+	diff -u tests/T09.out tests/T09.actual
+	rm -f tests/T09.actual
 	@echo "All test cases passed."
 
 clean:
-	rm -f $(OBJECTS) $(TARGET) $(TARGET).exe exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test
+	rm -f $(OBJECTS) $(TARGET) $(TARGET).exe exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test tests/T09.actual
