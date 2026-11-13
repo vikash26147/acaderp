@@ -1,0 +1,26 @@
+#pragma once
+#include "core/ProgramRules.h"
+#include "model/Course.h"
+#include "model/Student.h"
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Registrar {
+public:
+    void configure(const std::vector<std::string>& arguments);
+    void addCourse(const std::vector<std::string>& arguments);
+    void addStudent(const std::vector<std::string>& arguments);
+    void registerCourse(const std::vector<std::string>& arguments);
+    void submitGrade(const std::vector<std::string>& arguments);
+    std::string gpa(const std::string& roll) const;
+private:
+    ProgramRules rules_;
+    bool courseAdded_ = false;
+    std::map<std::string, std::shared_ptr<const Course>> courses_;
+    std::map<std::string, Student> students_;
+    Student& student(const std::string& roll);
+    const Student& student(const std::string& roll) const;
+    std::shared_ptr<const Course> course(const std::string& code) const;
+};
