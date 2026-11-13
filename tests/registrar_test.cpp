@@ -30,4 +30,11 @@ int main() {
     assert(throwsCode([&] { registrar.submitGrade({"2023CS01", "CS102", "2024-2", "A"}); }, "E_GRADE_FINAL"));
     assert(throwsCode([&] { registrar.submitGrade({"2023CS01", "CS101", "2024-1", "S"}); }, "E_GRADE_TYPE"));
     assert(throwsCode([&] { registrar.gpa("unknown"); }, "E_UNKNOWN_STUDENT"));
+    registrar.addCourse({"TH501", "THESIS", "8", "CORE"});
+    registrar.registerCourse({"2023CS01", "TH501", "2025-1"});
+    registrar.submitGrade({"2023CS01", "TH501", "2025-1", "S"});
+    registrar.convertThesis({"2023CS01", "TH501", "A"});
+    assert(registrar.gpa("2023CS01") == "GPA 2023CS01 9.25");
+    assert(registrar.average("2023CS01") == "AVG 2023CS01 A-");
+    assert(registrar.graduation("2023CS01").rfind("GRAD 2023CS01 NO ", 0) == 0);
 }

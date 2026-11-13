@@ -39,7 +39,7 @@ thesis_material_test: tests/thesis_material_test.cpp src/exceptions/ErpException
 	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
 parser_test: tests/parser_test.cpp src/parser/CommandParser.cpp src/exceptions/ErpException.cpp
 	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
-registrar_test: tests/registrar_test.cpp src/services/Registrar.cpp src/core/ProgramRules.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp src/model/Grade.cpp src/model/Course.cpp src/model/RegularCourse.cpp src/model/SuCourse.cpp src/model/ThesisCourse.cpp src/model/Attempt.cpp src/model/Student.cpp
+registrar_test: tests/registrar_test.cpp src/services/Registrar.cpp src/core/ProgramRules.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp src/model/Grade.cpp src/model/Course.cpp src/model/RegularCourse.cpp src/model/SuCourse.cpp src/model/ThesisCourse.cpp src/model/Attempt.cpp src/model/Student.cpp src/model/ThesisRecord.cpp
 	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
 
 test: exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test

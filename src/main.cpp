@@ -23,9 +23,18 @@ int main() {
             else if (command == "STUDENT") registrar.addStudent(args);
             else if (command == "REGISTER") registrar.registerCourse(args);
             else if (command == "GRADE") registrar.submitGrade(args);
+            else if (command == "CONVERT") registrar.convertThesis(args);
             else if (command == "GPA") {
                 if (args.size() != 1) throw ParseException("GPA requires one roll number");
                 std::cout << registrar.gpa(args[0]) << '\n';
+            } else if (command == "AVG") {
+                if (args.size() != 1) throw ParseException("AVG requires one roll number");
+                std::cout << registrar.average(args[0]) << '\n';
+            } else if (command == "ELIGIBLE") {
+                std::cout << registrar.eligible(args) << '\n';
+            } else if (command == "GRAD") {
+                if (args.size() != 1) throw ParseException("GRAD requires one roll number");
+                std::cout << registrar.graduation(args[0]) << '\n';
             } else throw ParseException("Unknown command: " + command);
         } catch (const ErpException& error) {
             std::cout << "ERROR " << lineNumber << ' ' << error.code() << '\n';
