@@ -1,24 +1,22 @@
-
-# Object files
+#// Group 67
+# Object files and build output
 *.o
-*.in
-*.out
-
-# Compiled application
-acaderp
-acaderp.exe
-
-# Test executables
-*_tests
-*_test
-
-# Build directory
+*.exe
 build/
 
-# IDE settings
+# Compiled application
+/acaderp
+/acaderp.exe
+
+# Unit-test executables
+*_test
+*_test.exe
+
+# Temporary integration-test output
+tests/*.actual
+
+# IDE and OS files
 .vscode/
 .idea/
-
-# OS files
 .DS_Store
 Thumbs.db

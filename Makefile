@@ -1,56 +1,98 @@
-CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -pedantic -Werror
-INCLUDES = -Iinclude
-TARGET = acaderp
 
-SOURCES = src/main.cpp \
-          src/exceptions/ErpException.cpp \
-          src/utils/Term.cpp \
-          src/model/Grade.cpp \
-          src/model/Course.cpp \
-          src/model/RegularCourse.cpp \
-          src/model/SuCourse.cpp \
-          src/model/ThesisCourse.cpp \
-          src/model/Attempt.cpp \
-          src/model/Student.cpp \
-          src/model/ThesisRecord.cpp \
-          src/model/CourseMaterial.cpp \
-          src/core/ProgramRules.cpp \
-          src/parser/CommandParser.cpp \
-          src/services/Registrar.cpp
-OBJECTS = $(SOURCES:.cpp=.o)
+CXX ?= g++
+CXXFLAGS ?= -std=c++17 -Wall -Wextra -pedantic -Werror -O2
+CPPFLAGS ?= -Iinclude
 
-.PHONY: all test clean
+TARGET := acaderp.exe
+BUILD_DIR := build
+
+LIB_SOURCES := \
+	src/exceptions/grp_67_ErpException.cpp \
+	src/utils/grp_67_Term.cpp \
+	src/model/grp_67_Grade.cpp \
+	src/model/grp_67_Course.cpp \
+	src/model/grp_67_RegularCourse.cpp \
+	src/model/grp_67_SuCourse.cpp \
+	src/model/grp_67_ThesisCourse.cpp \
+	src/model/grp_67_Attempt.cpp \
+	src/model/grp_67_Student.cpp \
+	src/model/grp_67_ThesisRecord.cpp \
+	src/model/grp_67_CourseMaterial.cpp \
+	src/core/grp_67_ProgramRules.cpp \
+	src/parser/grp_67_CommandParser.cpp \
+	src/services/grp_67_Registrar.cpp
+
+APP_SOURCE := src/grp_67_main.cpp
+
+LIB_OBJECTS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(LIB_SOURCES))
+APP_OBJECT := $(BUILD_DIR)/grp_67_main.o
+
+TEST_NAMES := exception_term grade_course student_attempt thesis_material parser registrar
+TEST_BINS := $(addprefix $(BUILD_DIR)/grp_67_,$(addsuffix _test.exe,$(TEST_NAMES)))
+
+.PHONY: all clean test unit integration help
+
 all: $(TARGET)
 
-$(TARGET): $(OBJECTS)
-	$(CXX) $(CXXFLAGS) $(OBJECTS) -o $(TARGET)
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
 
-%.o: %.cpp
-	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+$(BUILD_DIR)/%.o: src/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
-exception_term_test: tests/exception_term_test.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp
-	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
-grade_course_test: tests/grade_course_test.cpp src/exceptions/ErpException.cpp src/model/Grade.cpp src/model/Course.cpp src/model/RegularCourse.cpp src/model/SuCourse.cpp src/model/ThesisCourse.cpp
-	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
-student_attempt_test: tests/student_attempt_test.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp src/model/Grade.cpp src/model/Course.cpp src/model/RegularCourse.cpp src/model/SuCourse.cpp src/model/ThesisCourse.cpp src/model/Attempt.cpp src/model/Student.cpp
-	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
-thesis_material_test: tests/thesis_material_test.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp src/model/Grade.cpp src/model/ThesisRecord.cpp src/model/CourseMaterial.cpp
-	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
-parser_test: tests/parser_test.cpp src/parser/CommandParser.cpp src/exceptions/ErpException.cpp
-	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
-registrar_test: tests/registrar_test.cpp src/services/Registrar.cpp src/core/ProgramRules.cpp src/exceptions/ErpException.cpp src/utils/Term.cpp src/model/Grade.cpp src/model/Course.cpp src/model/RegularCourse.cpp src/model/SuCourse.cpp src/model/ThesisCourse.cpp src/model/Attempt.cpp src/model/Student.cpp src/model/ThesisRecord.cpp
-	$(CXX) $(CXXFLAGS) $(INCLUDES) $^ -o $@
+$(APP_OBJECT): $(APP_SOURCE) | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
-test: exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test acaderp
-	@set -e; for test in exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test; do echo "Running $$test"; ./$$test; done
-	@echo "Running command integration tests"
-	./acaderp < tests/T09.in > tests/T09.actual
-	diff -u tests/T09.out tests/T09.actual
-	./acaderp < tests/T10.in > tests/T10.actual
-	diff -u tests/T10.out tests/T10.actual
-	rm -f tests/T09.actual tests/T10.actual
-	@echo "All test cases passed."
+$(TARGET): $(APP_OBJECT) $(LIB_OBJECTS)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+$(BUILD_DIR)/grp_67_%_test.exe: tests/grp_67_%_test.cpp $(LIB_OBJECTS) | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(LIB_OBJECTS) -o $@
+
+unit: $(TEST_BINS)
+	@set -e; for test in $(TEST_BINS); do \
+		echo "Running $$test"; \
+		./$$test; \
+	done
+	@echo "All unit tests passed."
+
+integration: $(TARGET)
+	@set -e; found=0; \
+	for input in tests/T*.in; do \
+		[ -f "$$input" ] || continue; \
+		base="$${input%.in}"; \
+		expected="$$base.out"; \
+		actual="$$base.actual"; \
+		if [ ! -f "$$expected" ]; then \
+			echo "Missing expected output: $$expected"; exit 1; \
+		fi; \
+		echo "Running $$input"; \
+		./$(TARGET) < "$$input" > "$$actual"; \
+		if ! diff -u "$$expected" "$$actual"; then \
+			echo "FAILED: $$input"; exit 1; \
+		fi; \
+		rm -f "$$actual"; \
+		found=$$((found + 1)); \
+	done; \
+	if [ $$found -lt 11 ]; then \
+		echo "Expected at least 11 integration tests; found $$found."; exit 1; \
+	fi; \
+	echo "Passed $$found integration tests."
+
+test: unit integration
+	@echo "All unit and integration tests passed."
 
 clean:
-	rm -f $(OBJECTS) $(TARGET) $(TARGET).exe exception_term_test grade_course_test student_attempt_test thesis_material_test parser_test registrar_test tests/T09.actual tests/T10.actual
+	rm -rf $(BUILD_DIR)
+	rm -f acaderp acaderp.exe
+	rm -f *.exe
+	rm -f *.o
+	rm -f tests/*.actual
+
+help:
+	@echo "make              - build AcadERP"
+	@echo "make unit         - build and run C++ unit tests"
+	@echo "make integration - run T*.in and compare with T*.out"
+	@echo "make test         - run unit and integration tests"
+	@echo "make clean        - remove generated files and executables"

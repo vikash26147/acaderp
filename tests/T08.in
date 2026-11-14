@@ -1,0 +1,5 @@
+PROGRAM total=20 elective=3 mingpa=5.00 thesis_min_grade=C thesis_min_credits=10 thesis_min_gpa=6.00 maxload=12
+COURSE CS108 REGULAR 4 CORE
+STUDENT S08 Om
+REGISTER S08 CS108 2024-1
+GRADE S08 CS108 2024-1 S

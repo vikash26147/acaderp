@@ -1,0 +1,6 @@
+PROGRAM total=20 elective=3 mingpa=5.00 thesis_min_grade=C thesis_min_credits=10 thesis_min_gpa=6.00 maxload=12
+COURSE SU110 SU 2 ELECTIVE
+STUDENT S10 Kiran
+REGISTER S10 SU110 2024-1
+GRADE S10 SU110 2024-1 S
+TRANSCRIPT S10

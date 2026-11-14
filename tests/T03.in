@@ -1,0 +1,6 @@
+PROGRAM total=20 elective=3 mingpa=5.00 thesis_min_grade=C thesis_min_credits=10 thesis_min_gpa=6.00 maxload=12
+COURSE CS103 REGULAR 4 CORE
+STUDENT S03 Mira
+REGISTER S03 CS103 2024-1
+GRADE S03 CS103 2024-1 A
+TRANSCRIPT S03
